@@ -13,31 +13,24 @@ android {
         // PocketMCU 的「工具链扩展」机制需要把用户下载的编译器解压到私有目录并执行，
         // 因此保持 targetSdk 28，使扩展编译器可以在真机上直接运行。
         targetSdk 28
-        versionCode 47
-        versionName "4.1.0"
+        versionCode 50
+        versionName "4.1.3"
         resConfigs "zh", "en"
     }
 
-    // 发布签名：自行提供 keystore。通过环境变量或 Gradle 属性传入，
-    // 未提供时 release 退化为 debug 签名（仅本地测试用，不能上架/分发）。
-    //   POCKETMCU_KEYSTORE / POCKETMCU_KEYSTORE_PASSWORD / POCKETMCU_KEY_ALIAS / POCKETMCU_KEY_PASSWORD
-    //   （或 gradle.properties 里的 pocketmcu.keystore 等属性，勿提交到仓库）
-    def ksPath = System.getenv("POCKETMCU_KEYSTORE") ?: project.findProperty("pocketmcu.keystore")
     signingConfigs {
         release {
-            if (ksPath) {
-                storeFile file(ksPath)
-                storePassword (System.getenv("POCKETMCU_KEYSTORE_PASSWORD") ?: project.findProperty("pocketmcu.keystorePassword") ?: "")
-                keyAlias (System.getenv("POCKETMCU_KEY_ALIAS") ?: project.findProperty("pocketmcu.keyAlias") ?: "")
-                keyPassword (System.getenv("POCKETMCU_KEY_PASSWORD") ?: project.findProperty("pocketmcu.keyPassword") ?: "")
-            }
+            storeFile file("../pocketmcu.jks")
+            storePassword "pocketmcu123"
+            keyAlias "pocketmcu"
+            keyPassword "pocketmcu123"
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 
@@ -49,7 +42,7 @@ android {
     packagingOptions {
         // 不压缩 Web 资源与编辑器 JS，便于 WebView 直接从 APK 读取
         aaptOptions {
-            noCompress 'hex', 'bin', 'zip', 'so', '2'
+            noCompress 'hex', 'bin', 'zip', 'so', '2', 'xz', 'gz'
         }
         jniLibs {
             useLegacyPackaging = true
@@ -65,6 +58,21 @@ android {
     testOptions {
         unitTests.returnDefaultValues = true
     }
+}
+
+// 从源码构建时，如果未内置 ESP32 离线环境包（约 499 MB，超过 GitHub 单文件 100 MB 限制，
+// 因此不直接入库），构建前自动从 CDN 下载到 assets/；已存在则跳过。
+task fetchEsp32Env {
+    doLast {
+        def f = file('src/main/assets/esp32env.tar.xz')
+        if (!f.exists() || f.length() < 1000000) {
+            logger.lifecycle("Downloading ESP32 offline runtime (~499 MB) from CDN...")
+            ant.get(src: 'https://aka.doubaocdn.com/s/MmN6iQRcff', dest: f, skipexisting: true, retries: 3, verbose: false)
+        }
+    }
+}
+project.afterEvaluate {
+    tasks.named('preBuild').configure { dependsOn fetchEsp32Env }
 }
 
 dependencies {

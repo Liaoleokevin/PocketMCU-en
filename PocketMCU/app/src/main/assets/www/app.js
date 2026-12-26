@@ -151,7 +151,7 @@
     "选一张图片，自动生成 LCD 显示代码": "Pick an image to generate LCD display code",
     "开发板: ": "Board: ",
     "⚠ 上次启动崩溃（已记录，可发给开发者）：\n": "⚠ Last launch crashed (logged; you can send it to the developer):\n",
-    "PocketMCU 4.1.0 已就绪。只内置三个系列工具包：ESP32 系列（arduino-cli + ESP32 核心 → USB 串口 ROM Bootloader 烧录）、STM32 系列（arduino-cli + ST 核心 → CMSIS-DAP SWD 通用烧录）、蓝桥杯 CT117E-M4（G431 专用 SWD 烧录）。选哪个系列的开发板，就调用哪个系列的工具。": "PocketMCU 4.1.0 ready. Three series toolkits built in: ESP32 series (arduino-cli + ESP32 core → USB serial ROM Bootloader), STM32 series (arduino-cli + ST core → CMSIS-DAP SWD flashing), Lanqiao Cup CT117E-M4 (G431 dedicated SWD flashing). Whichever board series you pick, its own toolkit is used.",
+    "PocketMCU 4.1.3 已就绪。只内置三个系列工具包：ESP32 系列（arduino-cli + ESP32 核心 → USB 串口 ROM Bootloader 烧录）、STM32 系列（arduino-cli + ST 核心 → CMSIS-DAP SWD 通用烧录）、蓝桥杯 CT117E-M4（G431 专用 SWD 烧录）。选哪个系列的开发板，就调用哪个系列的工具。": "PocketMCU 4.1.3 ready. Three series toolkits built in: ESP32 series (arduino-cli + ESP32 core → USB serial ROM Bootloader), STM32 series (arduino-cli + ST core → CMSIS-DAP SWD flashing), Lanqiao Cup CT117E-M4 (G431 dedicated SWD flashing). Whichever board series you pick, its own toolkit is used.",
     "用法：☰ 选择/新建 .ino（或「＋ 文件夹」建多文件草图）→ 选择开发板 → 编译 → 用 OTG 连接开发板后点烧录。": "Usage: ☰ pick/create a .ino (or \"+ Folder\" for a multi-file sketch) → select board → Compile → connect the board via OTG and tap Flash.",
     "⚠ 当前不在 PocketMCU App 中，无法访问文件和烧录功能。": "⚠ Not running inside the PocketMCU App; files and flashing are unavailable.",
     "语言：中文 → English": "Language: English → 中文",
@@ -1347,7 +1347,7 @@
       var lc = PocketMCU.lastCrash();
       if (lc) out(L10n('⚠ 上次启动崩溃（已记录，可发给开发者）：\n') + lc, 'log-warn');
     } catch (e) {}
-    out(L10n('PocketMCU 4.1.0 已就绪。只内置三个系列工具包：ESP32 系列（arduino-cli + ESP32 核心 → USB 串口 ROM Bootloader 烧录）、STM32 系列（arduino-cli + ST 核心 → CMSIS-DAP SWD 通用烧录）、蓝桥杯 CT117E-M4（G431 专用 SWD 烧录）。选哪个系列的开发板，就调用哪个系列的工具。'), 'log-accent');
+    out(L10n('PocketMCU 4.1.3 已就绪。只内置三个系列工具包：ESP32 系列（arduino-cli + ESP32 核心 → USB 串口 ROM Bootloader 烧录）、STM32 系列（arduino-cli + ST 核心 → CMSIS-DAP SWD 通用烧录）、蓝桥杯 CT117E-M4（G431 专用 SWD 烧录）。选哪个系列的开发板，就调用哪个系列的工具。'), 'log-accent');
     out(L10n('用法：☰ 选择/新建 .ino（或「＋ 文件夹」建多文件草图）→ 选择开发板 → 编译 → 用 OTG 连接开发板后点烧录。'), 'log-info');
     if (!B) {
       out(L10n('⚠ 当前不在 PocketMCU App 中，无法访问文件和烧录功能。'), 'log-err');

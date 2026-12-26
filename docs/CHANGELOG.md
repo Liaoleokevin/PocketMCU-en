@@ -20,6 +20,9 @@
 | 4.0.5 | Drawer footer buttons switched to full-width vertical layout |
 | 4.0.6 | Crystal detection (HSERDY measured over SWD) + crystal switching: button grey until detected; 7 clock presets; picking one auto-creates a folder sketch (`clock_config.ino` + main file); automatic HSI fallback when HSE fails |
 | 4.1.0 | Chinese/English bilingual UI: `I18n.t()` runtime translation + 612-entry `EnCatalog` + frontend `L10n`/`EN_TEXT` (148 entries); language button in the drawer footer with automatic restart; `image_sketch_en.tpl` English template |
+| 4.1.1 | Fixed `arduino-cli.yaml` writing an empty `network.proxy`, which made every index/download fail with `proxyconnect tcp: dial tcp :0: connect: connection refused`; old configs are rewritten automatically |
+| 4.1.2 | Seed minimal `package_index.json` / `library_index.json` placeholders so a DNS-hijacked `downloads.arduino.cc` no longer aborts; index update no longer fails when the official index is unreachable but the ESP32 index succeeded |
+| 4.1.3 | Bundled complete ESP32 offline runtime in the APK: arduino-esp32 3.3.13, arm64 `esp-x32` / `esp-rv32`, `esptool 5.3.1`, `mklittlefs` / `mkspiffs` / `openocd` / `dfu-util`, prebuilt libs for ESP32/S2/S3/C3/C6 and portable Python 3.11; first compile extracts 2.4 GB locally with no download, cleans stale partial installs, and updates the free-space preflight to ~3.5 GB |
 
 ## New examples (`firmware/`)
 

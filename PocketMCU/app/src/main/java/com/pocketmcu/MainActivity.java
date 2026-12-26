@@ -1177,7 +1177,7 @@ public class MainActivity extends Activity {
     /** USB 是独占资源：自动识别和烧录前检测不能同时抢同一个接口。 */
     private static final Object USB_LOCK = new Object();
 
-    static final String VERSION_TEXT = "4.1.0";
+    static final String VERSION_TEXT = "4.1.3";
 
     /** 崩溃日志：写到 /sdcard/Android/data/com.pocketmcu/files/crash.log，启动时在输出面板回显。 */
     File crashFile() {

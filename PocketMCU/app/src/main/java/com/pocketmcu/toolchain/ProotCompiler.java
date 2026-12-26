@@ -206,8 +206,10 @@ public class ProotCompiler {
                 + "  data: /root/.arduino15\n"
                 + "  downloads: /root/.arduino15/staging\n"
                 + "  user: /root/Arduino\n"
-                + "network:\n"
-                + "  proxy: \"\"\n"
+                // 注意：这里不能写 network.proxy。arduino-cli 只要看到 proxy 这一项（哪怕是空串）
+                // 就会把它当成代理地址使用，所有请求都会变成
+                // "proxyconnect tcp: dial tcp :0: connect: connection refused"。
+                // 需要走代理时由用户系统代理或运行环境变量提供，配置文件里不写这一项。
                 + "updater:\n"
                 + "  enable_notification: false\n"
                 + "board_manager:\n"
@@ -218,6 +220,8 @@ public class ProotCompiler {
             try {
                 String old = new String(Files.readAllBytes(conf.toPath()), StandardCharsets.UTF_8);
                 if (!old.contains("package_esp32_index.json") || !old.contains("additional_urls")) needWrite = true;
+                // 旧版本 yaml 里写死的 network.proxy 会让所有下载失败，必须重写掉
+                if (old.contains("proxy")) needWrite = true;
             } catch (Exception e) {
                 needWrite = true;
             }
@@ -229,6 +233,32 @@ public class ProotCompiler {
         }
         new File(homeDir, ".cache").mkdirs();
         new File(homeDir, "Arduino").mkdirs();
+
+        // 5) 索引文件占位：国内网络访问 downloads.arduino.cc 常被 DNS 劫持到 127.0.0.1，
+        //    arduino-cli 一旦发现索引文件不存在就会去下载默认索引并直接失败。
+        //    这里预置最小可用 JSON，编译/安装只依赖 esp32 附加索引与已安装核心，不再依赖官方默认索引。
+        seedIndex(new File(arduino15Dir, "package_index.json"), "{\"packages\":[]}\n");
+        seedIndex(new File(arduino15Dir, "library_index.json"), "{\"libraries\":[]}\n");
+    }
+
+    /** 索引文件缺失或为空时，写入最小可用占位内容（已存在且非空则保持不动）。 */
+    private void seedIndex(File f, String content) {
+        try {
+            if (f.exists() && f.length() > 2) return;
+            File parent = f.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            try (FileOutputStream fos = new FileOutputStream(f)) {
+                fos.write(content.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "seed index failed: " + f, e);
+        }
+    }
+
+    /** ESP32 附加索引是否已经落到本地（下载成功过的标志）。 */
+    private boolean esp32IndexReady() {
+        File f = new File(arduino15Dir, "package_esp32_index.json");
+        return f.exists() && f.length() > 1024;
     }
 
     private File obtainBundle(String name, String url, String stage, Callback cb) throws IOException {
@@ -587,6 +617,13 @@ public class ProotCompiler {
         return p.exitValue();
     }
 
+    /** 随 APK 内置的 ESP32 离线环境包（.arduino15：core 3.3.13 + arm64 工具链 + libs + 索引）。 */
+    public static final String ESP32_ENV_ASSET = "esp32env.tar.xz";
+    /** 内置 Python 运行环境包（解压到 home/py3）。 */
+    public static final String PYTHON_ASSET = "python3.tar.xz";
+    /** 当 APK 未内置环境包时的备用下载地址（CDN，支持断点续传）。 */
+    public static final String ESP32_ENV_URL = "https://aka.doubaocdn.com/s/MmN6iQRcff";
+
     private void ensureEsp32Env(Callback cb, AtomicBoolean cancel) throws IOException {
         // 1) 便携 Python 3.11（解压后：home/py3/python/bin/python3）
         File pyBin = new File(homeDir, "py3/python/bin/python3");
@@ -594,9 +631,14 @@ public class ProotCompiler {
             deleteRecursive(new File(homeDir, "py3"));
             File pyDir = new File(homeDir, "py3");
             if (!pyDir.mkdirs()) throw new IOException(I18n.t("无法创建 py3 目录"));
-            File tgz = obtainBundle("python3.tar.gz", PYTHON_URL, I18n.t("下载 Python 运行环境"), cb);
-            cb.log(I18n.t("正在解压 Python 运行环境（约 29 MB 包 → 约 100 MB）…"));
-            extractTarGz(tgz, pyDir);
+            if (hasAsset(PYTHON_ASSET)) {
+                cb.log(I18n.t("正在解压内置 Python 运行环境（约 100 MB）…"));
+                extractAssetTarXz(PYTHON_ASSET, pyDir);
+            } else {
+                File tgz = obtainBundle("python3.tar.gz", PYTHON_URL, I18n.t("下载 Python 运行环境"), cb);
+                cb.log(I18n.t("正在解压 Python 运行环境（约 29 MB 包 → 约 100 MB）…"));
+                extractTarGz(tgz, pyDir);
+            }
             if (!pyBin.exists()) {
                 // 兜底：若包结构不是 python/bin/python3，找一下真实位置
                 File alt = findPythonUnder(new File(homeDir, "py3"));
@@ -604,22 +646,77 @@ public class ProotCompiler {
                 cb.log(I18n.t("  Python 位于 ") + alt.getAbsolutePath());
             }
         }
-        // 2) esp32 核心 + 工具链（首次在设备内下载安装，约 1GB+）
+        // 2) esp32 核心 + 工具链：优先使用 APK 内置的离线环境包，其次 CDN 下载，最后才在线安装
         if (!esp32CoreInstalled()) {
-            cb.log(I18n.t("首次使用 ESP32：在设备内安装 arduino-esp32 ") + ESP32_CORE_VERSION
-                    + I18n.t(" 核心（核心 + 编译/烧录工具链需下载约 1.0~1.3 GB，请连 WiFi 并保持页面在前台）…"));
-            int rc = execProot("esp32", java.util.Arrays.asList(
-                    "/usr/local/bin/arduino-cli", "core", "update-index",
-                    "--additional-urls", ESP32_INDEX_URL), cb, cancel);
-            if (rc != 0) throw new IOException(I18n.t("ESP32 核心索引更新失败（退出码 ") + rc + I18n.t("），请检查网络后重试"));
-            rc = execProot("esp32", java.util.Arrays.asList(
-                    "/usr/local/bin/arduino-cli", "core", "install",
-                    "esp32:esp32@" + ESP32_CORE_VERSION,
-                    "--additional-urls", ESP32_INDEX_URL), cb, cancel);
-            if (rc != 0 || !esp32CoreInstalled()) {
-                throw new IOException(I18n.t("ESP32 核心安装失败（退出码 ") + rc + I18n.t("）。请确认手机能访问 GitHub/Arduino 源后重试"));
+            if (hasAsset(ESP32_ENV_ASSET)) {
+                // 清掉之前可能失败的残留（只清 esp32 自己的目录，不动 STM32 核心）
+                deleteRecursive(new File(arduino15Dir, "packages/esp32"));
+                deleteRecursive(new File(arduino15Dir, "packages/arduino/tools/dfu-util"));
+                deleteRecursive(new File(arduino15Dir, "staging"));
+                cb.log(I18n.t("正在安装内置 ESP32 运行环境（arduino-esp32 ") + ESP32_CORE_VERSION
+                        + I18n.t(" + 工具链，解压约 2.4 GB，首次需要 1~2 分钟，无需联网）…"));
+                extractAssetTarXz(ESP32_ENV_ASSET, arduino15Dir);
+                if (!esp32CoreInstalled()) {
+                    throw new IOException(I18n.t("内置 ESP32 环境解压后找不到核心文件，请重新安装 APK"));
+                }
+                cb.log(I18n.t("ESP32 运行环境已就绪（离线安装，无需下载）"));
+            } else if (ESP32_ENV_URL != null && !ESP32_ENV_URL.isEmpty() && !ESP32_ENV_URL.startsWith("@@")) {
+                cb.log(I18n.t("正在下载 ESP32 运行环境离线包（约 500 MB，支持断点续传）…"));
+                deleteRecursive(new File(arduino15Dir, "packages/esp32"));
+                deleteRecursive(new File(arduino15Dir, "packages/arduino/tools/dfu-util"));
+                deleteRecursive(new File(arduino15Dir, "staging"));
+                File tar = obtainBundle(ESP32_ENV_ASSET, ESP32_ENV_URL, I18n.t("下载 ESP32 运行环境"), cb);
+                cb.log(I18n.t("正在解压 ESP32 运行环境（约 2.4 GB，首次需要 1~2 分钟）…"));
+                extractTarXz(tar, arduino15Dir);
+                if (tar.exists()) tar.delete();
+                if (!esp32CoreInstalled()) {
+                    throw new IOException(I18n.t("ESP32 环境包解压后找不到核心文件，请重试"));
+                }
+                cb.log(I18n.t("ESP32 运行环境已就绪"));
+            } else {
+                cb.log(I18n.t("首次使用 ESP32：在设备内安装 arduino-esp32 ") + ESP32_CORE_VERSION
+                        + I18n.t(" 核心（核心 + 编译/烧录工具链需下载约 1.0~1.3 GB，请连 WiFi 并保持页面在前台）…"));
+                int rc = execProot("esp32", java.util.Arrays.asList(
+                        "/usr/local/bin/arduino-cli", "core", "update-index",
+                        "--additional-urls", ESP32_INDEX_URL), cb, cancel);
+                if (rc != 0 && !esp32IndexReady()) {
+                    throw new IOException(I18n.t("ESP32 核心索引更新失败（退出码 ") + rc + I18n.t("），请检查网络后重试"));
+                }
+                if (rc != 0) {
+                    cb.log(I18n.t("  提示：Arduino 官方索引不可达（国内网络常被劫持到 127.0.0.1），已跳过；"
+                            + "ESP32 核心索引已就绪，继续安装。"));
+                }
+                rc = execProot("esp32", java.util.Arrays.asList(
+                        "/usr/local/bin/arduino-cli", "core", "install",
+                        "esp32:esp32@" + ESP32_CORE_VERSION,
+                        "--additional-urls", ESP32_INDEX_URL), cb, cancel);
+                if (rc != 0 || !esp32CoreInstalled()) {
+                    throw new IOException(I18n.t("ESP32 核心安装失败（退出码 ") + rc + I18n.t("）。请确认手机能访问 GitHub/Arduino 源后重试"));
+                }
+                cb.log(I18n.t("ESP32 核心安装完成"));
             }
-            cb.log(I18n.t("ESP32 核心安装完成"));
+        }
+    }
+
+    private boolean hasAsset(String name) {
+        try (InputStream in = ctx.getAssets().open(name)) {
+            return in != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void extractAssetTarXz(String assetName, File destDir) throws IOException {
+        try (InputStream fis = new BufferedInputStream(ctx.getAssets().open(assetName), 1 << 20);
+             XZCompressorInputStream xz = new XZCompressorInputStream(fis, true)) {
+            extractTarStream(xz, destDir);
+        }
+    }
+
+    private void extractAssetTarGz(String assetName, File destDir) throws IOException {
+        try (InputStream fis = new BufferedInputStream(ctx.getAssets().open(assetName), 1 << 20);
+             GzipCompressorInputStream gz = new GzipCompressorInputStream(fis, true)) {
+            extractTarStream(gz, destDir);
         }
     }
 

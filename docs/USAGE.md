@@ -1,4 +1,4 @@
-# PocketMCU User Guide (v4.1.0)
+# PocketMCU User Guide (v4.1.3)
 
 ## 1. What you need
 
@@ -6,7 +6,7 @@
 - A board: Lanqiao Cup **CT117E-M4** (STM32G431RBT6), any STM32 board attached through a CMSIS-DAP probe, or an ESP32-series board over USB serial
 - A Type-C **data** cable (charge-only cables do not work); an OTG adapter if the phone is micro-USB
 - For CT117E-M4: on-board jumpers **J6 / J7 / J8** (SWCLK / NRST / SWDIO to the DAPLink) fitted
-- Internet for the first compile (Wi-Fi recommended) and free storage: about 900 MB for STM32, about 2.6 GB for ESP32
+- Free storage: about 900 MB for STM32, about 3.5 GB for ESP32 on first use (since 4.1.3 the ESP32 runtime is bundled in the APK and only needs local extraction, no download; the STM32 base environment downloads ~113 MB on first use)
 
 ## 2. Wiring and power
 
@@ -102,7 +102,7 @@ Remove the J7 (NRST) jumper before switching to direct power. The earlier direct
 Check the data cable, OTG support and J6/J7/J8 jumpers, then tap Detect. ST-Link, DFU and RDP unlock are not supported.
 
 **Leftover Chinese or cramped layout in English?**
-The 4.1.0 English coverage has not been fully verified on hardware; please report issues with screenshots.
+The English coverage has not been fully verified on hardware; please report issues with screenshots.
 
 ## 13. Storage and privacy
 

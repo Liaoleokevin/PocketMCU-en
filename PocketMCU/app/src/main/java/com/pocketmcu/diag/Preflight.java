@@ -105,23 +105,23 @@ public class Preflight {
             boolean pyOk = new File(home, "py3/python/bin/python3").exists();
             boolean coreOk = new File(a15, "packages/esp32/hardware/esp32/3.3.13/platform.txt").exists();
             boolean envReady = rootfsReady && a15Ready && pyOk && coreOk;
-            long need = envReady ? 150L * 1024 * 1024 : 2800L * 1024 * 1024;
+            long need = envReady ? 200L * 1024 * 1024 : 4200L * 1024 * 1024;
             boolean enough = free > need;
             r.add(new Item(enough, enough ? 0 : 2, I18n.t("存储空间"),
-                    enough ? freeText : freeText + I18n.t("，ESP32 编译环境（rootfs + Python + esp32 核心/工具链）首次约需 2.6 GB 空闲")));
+                    enough ? freeText : freeText + I18n.t("，ESP32 编译环境（rootfs + Python + esp32 核心/工具链，内置离线包解压）首次约需 3.5 GB 空闲")));
             addProotItems(r, files, rootfs, rootfsReady);
             // 便携 Python
             if (pyOk) {
                 r.add(new Item(true, 0, I18n.t("Python 3.11（便携版）"), I18n.t("已就位（/root/py3）")));
             } else {
-                r.add(new Item(false, 1, I18n.t("Python 3.11（便携版）"), I18n.t("首次使用，编译前会自动下载约 29 MB 并解压")));
+                r.add(new Item(false, 1, I18n.t("Python 3.11（便携版）"), I18n.t("安装包内置，首次使用自动解压（约 100 MB）")));
             }
             // esp32 核心
             if (coreOk) {
                 r.add(new Item(true, 0, I18n.t("ESP32 核心 (3.3.13)"), I18n.t("esp32:esp32 3.3.13 + 工具链已就位")));
             } else {
                 r.add(new Item(false, 1, I18n.t("ESP32 核心 (3.3.13)"),
-                        I18n.t("首次使用，编译前会在设备内自动安装（约需下载 1.0~1.3 GB，需要联网且较久）")));
+                        I18n.t("安装包内置离线环境（arduino-esp32 3.3.13），首次使用自动解压，无需联网下载")));
             }
             r.add(new Item(board != null && board.isEsp(), 0, I18n.t("目标板型"),
                     board.label + " · FQBN " + board.fqbn + I18n.t(" · 串口 ROM Bootloader 烧录（") + board.baudRate + I18n.t(" bps）")));

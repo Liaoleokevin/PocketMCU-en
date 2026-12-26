@@ -1,6 +1,6 @@
 # PocketMCU Configuration Reference
 
-Release: **4.1.0** (versionCode 47) · applicationId `com.pocketmcu`
+Release: **4.1.3** (versionCode 50) · applicationId `com.pocketmcu`
 This document lists hardware, pin map, phone requirements, toolchain versions, flash parameters, clock presets, build environment, repository files and third-party licenses.
 
 ---
@@ -12,7 +12,7 @@ This document lists hardware, pin map, phone requirements, toolchain versions, f
 | # | Item | Spec / notes |
 |---|---|---|
 | 1 | Development board | Guoxin Changtian **CT117E-M4** (MCU **STM32G431RBT6**, LQFP64, Cortex-M4F 170 MHz, 128 KB Flash / 32 KB SRAM, 24 MHz HSE passive crystal; on-board CMSIS-DAP/DAPLink debugger; 2.4" 240×320 TFT LCD; 8 LEDs; 4 buttons; USB-UART) |
-| 2 | Phone | Android **8.0+ (API 26+)** with **USB Host / OTG**; 4+ cores recommended; reserve ≥ 900 MB for STM32 builds, ≥ 2.6 GB for ESP32 first use |
+| 2 | Phone | Android **8.0+ (API 26+)** with **USB Host / OTG**; 4+ cores recommended; reserve ≥ 900 MB for STM32 builds, ≥ 3.5 GB for ESP32 first use |
 | 3 | Cable | Type-C **data** cable (charge-only cables do not work); OTG adapter needed for micro-USB phones |
 | 4 | Jumpers | On-board **J6 / J7 / J8** (SWCLK / NRST / SWDIO to the debugger); the debugger is unavailable if any is missing |
 
@@ -69,7 +69,7 @@ This document lists hardware, pin map, phone requirements, toolchain versions, f
 | Permissions | `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`; `uses-feature android.hardware.usb.host` (not required) |
 | Supported boards | Lanqiao Cup CT117E-M4 (STM32G431RBT6); STM32 series via CMSIS-DAP auto-detection (F0/F1/F3/F4/G0/G4/L0/L1, F7 identify-only); ESP32 series: ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 / ESP32-C6 |
 | First download (STM32) | rootfs ≈ 34 MB + arduino15 ≈ 79 MB (≈ 600 MB extracted) |
-| First download (ESP32) | portable Python ≈ 29 MB + arduino-esp32 3.3.13 core and toolchains ≈ 1.0–1.3 GB (≈ 2.6 GB extracted in total) |
+| ESP32 environment (4.1.3) | Offline runtime bundled in the APK: arduino-esp32 3.3.13 + arm64 toolchains + prebuilt libs for 5 chips + portable Python 3.11; first compile only extracts ~2.4 GB locally with no download (APK ~523 MB) |
 
 ---
 
@@ -249,7 +249,7 @@ PocketMCU/
 
 - [ ] No `*.jks`, `key.properties`, `local.properties`, `*.apk`, `.gradle/` or `build/` in the repository
 - [ ] No hard-coded signing passwords in `app/build.gradle` (now read from environment variables)
-- [ ] `versionCode / versionName` matches `MainActivity.VERSION_TEXT` and the frontend welcome text (currently 47 / 4.1.0)
+- [ ] `versionCode / versionName` matches `MainActivity.VERSION_TEXT` and the frontend welcome text (currently 50 / 4.1.3)
 - [ ] Remote bundle URLs are reachable (or replaced with your own mirrors)
 - [ ] License, issue template, repository description and release assets decided
 - [ ] After pushing, confirm the default branch holds no personal build outputs or large historical files

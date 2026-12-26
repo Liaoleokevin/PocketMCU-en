@@ -2,14 +2,14 @@
 
 **An Android app for developing microcontrollers from a phone**: plug the board into the phone with an OTG cable, write code, compile with one tap, flash with one tap, and watch the serial output — no PC required.
 
-Current version: **4.1.0** (versionCode 47, minSdk 26 / Android 8.0+, targetSdk 28 by design)
+Current version: **4.1.3** (versionCode 50, minSdk 26 / Android 8.0+, targetSdk 28 by design)
 Languages: **中文 / English** — switch in the ☰ drawer footer; the app restarts and remembers your choice.
 
 ---
 
 ## What it is
 
-PocketMCU runs a real `arduino-cli` + official Arduino cores + GCC toolchain on the phone: a bundled `proot` executes an Ubuntu 22.04 arm64 userland (downloaded on first compile) with the STM32 / esp32 cores and compilers. **Every flashing protocol is implemented in pure Java** — Cortex-M SWD debug-register access plus ST Flash algorithms, and the ESP32 serial ROM Bootloader — so no desktop tools are needed.
+PocketMCU runs a real `arduino-cli` + official Arduino cores + GCC toolchain on the phone: a bundled `proot` executes an Ubuntu 22.04 arm64 userland; since 4.1.3 the complete ESP32 offline runtime is bundled in the APK (no first-compile download), while the STM32 base environment is downloaded on first compile. **Every flashing protocol is implemented in pure Java** — Cortex-M SWD debug-register access plus ST Flash algorithms, and the ESP32 serial ROM Bootloader — so no desktop tools are needed.
 
 The primary target is the **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** board, alongside generic **STM32** and **ESP32** series toolkits.
 
@@ -17,11 +17,11 @@ The primary target is the **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** board, along
 |---|---|---|
 | Lanqiao Cup CT117E-M4 (STM32G431RBT6) | arduino-cli + STM32 core 2.12.0 + arm-none-eabi-gcc 14.2.1 (24 MHz HSE, 128 KB Flash / 32 KB RAM) | on-board CMSIS-DAP (DAPLink) → SWD, ST Flash algorithm (FLM) |
 | STM32 series (CMSIS-DAP, auto chip detect) | same (FQBN picked from the detected chip) | CMSIS-DAP SWD, register-level Flash driver (F0/F1/F3/F4/G0/G4/L0/L1; F7 identify-only) |
-| ESP32 series (ESP32 / S2 / S3 / C3 / C6) | arduino-esp32 3.3.13 (installed on device on first use) | USB serial ROM Bootloader (esptool protocol, multi-image offsets from flash_args) |
+| ESP32 series (ESP32 / S2 / S3 / C3 / C6) | arduino-esp32 3.3.13 (offline runtime bundled in the APK since 4.1.3; extracted locally on first compile, no download) | USB serial ROM Bootloader (esptool protocol, multi-image offsets from flash_args) |
 
 ---
 
-## Features in 4.1.0
+## Features in 4.1.3
 
 | Module | Description |
 |---|---|
@@ -42,10 +42,10 @@ The primary target is the **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** board, along
 
 ## Quick start (CT117E-M4)
 
-1. Build or download `PocketMCU-4.1.0.apk` (Android 8.0+, USB Host / OTG required; internet needed on first compile, Wi-Fi recommended).
+1. Download `PocketMCU-4.1.3.apk` from [Releases](https://github.com/Liaoleokevin/PocketMCU-en/releases) (~523 MB; Android 8.0+, USB Host / OTG required; the ESP32 runtime is bundled, so no download is needed for ESP32; STM32 base environment downloads ~113 MB on first use, Wi-Fi recommended).
 2. Connect the board's **flash port (CN2, DAPLink side)** to the phone with a Type-C **data** cable; ensure jumpers **J6 (SWCLK) / J7 (NRST) / J8 (SWDIO)** are fitted; allow the USB device prompt.
 3. Choose **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** in the board dropdown (or tap Detect after plugging in), then write code or paste `firmware/led_blink.ino`.
-4. Tap **Compile**: the first build downloads the userland (~34 MB) and toolchain (~79 MB); later builds are incremental and report Flash/RAM usage.
+4. Tap **Compile**: for ESP32 the first build extracts the bundled 2.4 GB runtime locally (no download); for STM32 it downloads the userland (~34 MB) and toolchain (~79 MB); later builds are incremental and report Flash/RAM usage.
 5. Tap **Flash**: detect → SWD connect → load Flash algorithm to SRAM → erase → program → read-back verify → reset & run.
 
 Step-by-step instructions and FAQ: [docs/USAGE.md](docs/USAGE.md). Hardware, pin map, toolchain and flash parameters: [docs/CONFIGURATION.md](docs/CONFIGURATION.md). Version history and known issues: [docs/CHANGELOG.md](docs/CHANGELOG.md). Word documents: `docs/PocketMCU-User-Manual.docx` and `docs/PocketMCU-Software-Introduction.docx`.
@@ -102,9 +102,11 @@ export POCKETMCU_KEYSTORE=/path/to/your.jks
 export POCKETMCU_KEYSTORE_PASSWORD=...
 export POCKETMCU_KEY_ALIAS=...
 export POCKETMCU_KEY_PASSWORD=...
-gradle --no-daemon assembleRelease     # → app/build/outputs/apk/release/app-release.apk
+gradle --no-daemon assembleRelease     # → app/build/outputs/apk/release/app-release.apk (~523 MB)
 ```
 
+> Build note: the ESP32 offline runtime `esp32env.tar.xz` (~499 MB) exceeds GitHub's 100 MB per-file limit and is not committed; the Gradle task `fetchEsp32Env` downloads it from CDN into `app/src/main/assets/esp32env.tar.xz` before building (skipped if present). The portable Python archive `python3.tar.xz` is included in the repository.
+>
 > No keystore, password or local SDK path is shipped. The remote environment bundles are referenced by `ProotCompiler.ROOTFS_URL`, `ARDUINO15_URL` and `PYTHON_URL`; re-host them and update those constants for long-term public hosting.
 
 ---
