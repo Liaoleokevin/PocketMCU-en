@@ -1,0 +1,75 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.pocketmcu'
+    compileSdk 33
+    buildToolsVersion '33.0.2'
+
+    defaultConfig {
+        applicationId "com.pocketmcu"
+        minSdk 26
+        // 说明：目标 SDK 定为 28 是有意为之。
+        // 从 Android 10 (API 29) 起，系统禁止 App 执行其可写数据目录里的文件（W^X）。
+        // PocketMCU 的「工具链扩展」机制需要把用户下载的编译器解压到私有目录并执行，
+        // 因此保持 targetSdk 28，使扩展编译器可以在真机上直接运行。
+        targetSdk 28
+        versionCode 47
+        versionName "4.1.0"
+        resConfigs "zh", "en"
+    }
+
+    // 发布签名：自行提供 keystore。通过环境变量或 Gradle 属性传入，
+    // 未提供时 release 退化为 debug 签名（仅本地测试用，不能上架/分发）。
+    //   POCKETMCU_KEYSTORE / POCKETMCU_KEYSTORE_PASSWORD / POCKETMCU_KEY_ALIAS / POCKETMCU_KEY_PASSWORD
+    //   （或 gradle.properties 里的 pocketmcu.keystore 等属性，勿提交到仓库）
+    def ksPath = System.getenv("POCKETMCU_KEYSTORE") ?: project.findProperty("pocketmcu.keystore")
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword (System.getenv("POCKETMCU_KEYSTORE_PASSWORD") ?: project.findProperty("pocketmcu.keystorePassword") ?: "")
+                keyAlias (System.getenv("POCKETMCU_KEY_ALIAS") ?: project.findProperty("pocketmcu.keyAlias") ?: "")
+                keyPassword (System.getenv("POCKETMCU_KEY_PASSWORD") ?: project.findProperty("pocketmcu.keyPassword") ?: "")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    packagingOptions {
+        // 不压缩 Web 资源与编辑器 JS，便于 WebView 直接从 APK 读取
+        aaptOptions {
+            noCompress 'hex', 'bin', 'zip', 'so', '2'
+        }
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    lintOptions {
+        // targetSdk 28 是有意选择的（见上方说明），关闭与 Play 上架相关的过期检查
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    implementation 'com.github.mik3y:usb-serial-for-android:3.8.1'
+    implementation 'org.apache.commons:commons-compress:1.21'
+    implementation 'org.tukaani:xz:1.9'
+    testImplementation 'junit:junit:4.13.2'
+}

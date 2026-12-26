@@ -1,0 +1,23 @@
+# Android / Gradle 构建产物
+PocketMCU/.gradle/
+PocketMCU/build/
+PocketMCU/app/build/
+PocketMCU/local.properties
+*.iml
+.idea/
+.gradle/
+
+# 签名材料与密钥（绝对不要提交）
+*.jks
+*.keystore
+key.properties
+
+# 打包产物
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# 系统文件
+.DS_Store
+Thumbs.db

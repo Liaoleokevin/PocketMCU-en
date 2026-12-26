@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>PocketMCU</title>
+<link rel="stylesheet" href="lib/codemirror.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button id="btnMenu" class="icon-btn" aria-label="文件">☰</button>
+  <div class="brand">PocketMCU</div>
+  <button id="boardBtn" class="picker" aria-label="开发板">
+    <span id="boardBtnText" class="picker-text" data-en="Board">开发板</span>
+    <span class="picker-chevron"></span>
+  </button>
+  <select id="boardSel" class="native-select" aria-hidden="true" tabindex="-1"></select>
+  <button id="btnCompile" class="btn primary" data-en="Compile">编译</button>
+  <button id="btnFlash" class="btn accent" data-en="Flash">烧录</button>
+</header>
+
+<div id="editorWrap"><textarea id="code" spellcheck="false"></textarea></div>
+
+<div id="statusbar">
+  <span id="statusText" data-en="Ready">就绪</span>
+  <span id="cursorPos"></span>
+</div>
+
+<div id="panelResizer" class="panel-resizer" role="separator" aria-label="拖动调整输出面板高度" title="上下拖动调整高度，双击恢复默认">
+  <span class="pr-grip"></span>
+</div>
+
+<div id="panel">
+  <div class="panel-tabs">
+    <button class="tab active" data-tab="out" data-en="Output">输出</button>
+    <button class="tab" data-tab="mon" data-en="Serial Monitor">串口监视</button>
+    <button id="btnCheck" class="btn small ghost" title="Auto-detect board and check environment" data-en="Detect">识别</button>
+    <span class="spacer"></span>
+    <button id="baudBtn" class="picker small" aria-label="监视波特率">
+      <span id="baudBtnText">9600</span>
+      <span class="picker-chevron"></span>
+    </button>
+    <select id="baudSel" class="native-select" aria-hidden="true" tabindex="-1">
+      <option value="9600" selected>9600</option>
+      <option value="19200">19200</option>
+      <option value="38400">38400</option>
+      <option value="57600">57600</option>
+      <option value="115200">115200</option>
+    </select>
+    <button id="btnMon" class="btn small" data-en="Open">打开</button>
+    <button id="btnClear" class="btn small ghost" data-en="Clear">清空</button>
+  </div>
+  <pre id="out" class="panel-body"></pre>
+  <pre id="mon" class="panel-body hidden"></pre>
+</div>
+
+<div id="drawerMask" class="hidden">
+  <div id="drawer">
+    <div class="drawer-head">
+      <span data-en="Project files">项目文件</span>
+      <span class="drawer-actions">
+        <button id="btnNewFolder" class="btn small" data-en="+ Folder">＋ 文件夹</button>
+        <button id="btnNew" class="btn small" data-en="+ File">＋ 文件</button>
+      </span>
+    </div>
+    <div id="fileList"></div>
+    <div class="drawer-foot">
+      <button id="btnCrystal" class="btn small" disabled>晶振 · 未识别（先点识别）</button>
+      <button id="btnImport" class="btn small ghost" data-en="Import · .ino / .hex / .bin">导入文件 · .ino / .hex / .bin</button>
+      <button id="btnImgCode" class="btn small" data-en="Image to code · LCD">图片转代码 · LCD 显示</button>
+      <button id="btnLang" class="btn small ghost">语言：中文 → English</button>
+    </div>
+  </div>
+</div>
+
+<div id="dialogMask" class="hidden">
+  <div id="dialog">
+    <h3 id="dialogTitle" data-en="New file">新建文件</h3>
+    <input id="dialogInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="文件名.ino" data-en-ph="file.ino">
+    <p id="dialogMsg"></p>
+    <div class="dialog-btns">
+      <button id="dialogCancel" class="btn small ghost" data-en="Cancel">取消</button>
+      <button id="dialogOk" class="btn small primary" data-en="OK">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="sheetMask" class="hidden" role="dialog" aria-modal="true">
+  <div id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <span id="sheetTitle"></span>
+      <button id="sheetClose" aria-label="关闭">✕</button>
+    </div>
+    <div id="sheetList" class="sheet-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="lib/codemirror.min.js"></script>
+<script src="lib/mode/clike.min.js"></script>
+<script src="lib/addon/closebrackets.min.js"></script>
+<script src="lib/addon/matchbrackets.min.js"></script>
+<script src="lib/addon/selection/active-line.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

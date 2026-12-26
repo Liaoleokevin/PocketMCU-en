@@ -1,0 +1,40 @@
+MIT License
+
+Copyright (c) 2026 PocketMCU contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-party components bundled or downloaded at runtime are NOT covered by the
+MIT License above and remain under their own licenses, including but not
+limited to:
+
+  * proot (assets/proot/)                          - GPL-2.0
+  * Ubuntu 22.04 arm64 rootfs (downloaded)         - respective package licenses
+  * arduino-cli (downloaded)                       - GPL-3.0
+  * STMicroelectronics STM32 Arduino core          - LGPL-2.1 etc.
+  * xpack arm-none-eabi-gcc (downloaded)           - GPL-3.0 etc.
+  * espressif arduino-esp32 core & toolchains      - LGPL-2.1 / GPL etc.
+  * portable Python 3.11 (downloaded)              - PSF License
+  * STM32G4 flash algorithm stm32g4xx_128.bin      - STMicroelectronics license
+  * CodeMirror 5 (assets/www/lib/)                 - MIT
+  * usb-serial-for-android                         - LGPL-2.1
+  * Apache Commons Compress                        - Apache-2.0
+  * XZ for Java                                    - Public Domain
+-------------------------------------------------------------------------------
