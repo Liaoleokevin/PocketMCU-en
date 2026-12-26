@@ -1,0 +1,34 @@
+name: Import release files
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch and extract release package
+        run: |
+          set -e
+          curl -fL --retry 3 --connect-timeout 20 -o /tmp/pkg.zip "https://aka.doubaocdn.com/s/81JzeAqtaU"
+          ls -la /tmp/pkg.zip
+          unzip -q /tmp/pkg.zip -d /tmp/pkg
+          SRC=$(find /tmp/pkg -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          echo "Source: $SRC"
+          cp -a "$SRC"/. .
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import PocketMCU V4.1.0 (English release package)" || true
+          git push
