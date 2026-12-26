@@ -23,13 +23,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          gh release create v4.1.0 "PocketMCU-4.1.0.apk#PocketMCU-4.1.0.apk" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "PocketMCU V4.1.0" \
-            --notes "PocketMCU V4.1.0 (versionCode 47, Android 8.0+)
-
-- Single APK with three built-in toolkits: Lanqiao Cup CT117E-M4 (STM32G431RBT6), STM32 series and ESP32 series
-- On-device proot + arduino-cli compilation; pure-Java CMSIS-DAP SWD and ESP32 serial flashing
-- Folder sketches with merged multi-file builds, image to code, crystal detection with 7 clock presets, Chinese/English UI switch
-
-Source and documents are in this repository; Chinese edition: https://github.com/Liaoleokevin/PocketMCU"
+          gh release create v4.1.0 "PocketMCU-4.1.0.apk#PocketMCU-4.1.0.apk" --repo "$GITHUB_REPOSITORY" --title "PocketMCU V4.1.0" --notes "PocketMCU V4.1.0 (versionCode 47, Android 8.0+). Single APK with CT117E-M4, STM32 series and ESP32 series toolkits; on-device proot + arduino-cli compilation; pure-Java CMSIS-DAP SWD and ESP32 serial flashing; folder sketches, image to code, crystal detection with 7 clock presets and Chinese/English UI switch. Source and documents are in this repository; Chinese edition: https://github.com/Liaoleokevin/PocketMCU"
